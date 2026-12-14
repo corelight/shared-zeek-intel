@@ -1,0 +1,3 @@
+Library functionality for hash-based sets distributed via shared memory.
+
+Use "make" to run the accompanying tests.

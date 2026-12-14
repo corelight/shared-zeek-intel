@@ -1,0 +1,273 @@
+%%{
+#include <stdexcept>
+
+#include <zeek/Reporter.h>
+#include <zeek/Val.h>
+#include <zeek/ZeekString.h>
+
+#include "IntelBuilder.h"
+#include "IntelBundle.h"
+#include "IntelFile.h"
+#include "OpaqueHashSet.h"
+#include "Util.h"
+
+using namespace zeek;
+
+%%}
+
+module Corelight::SharedIntel;
+
+# Open a paired IPv4/IPv6 shared hash-set by base path. The BiF looks
+# for <base>.v4 and <base>.v6; either may be absent, but at least one
+# must open successfully. Address lookups through the returned handle
+# dispatch on the address family.
+function open_addr_set%(base: string%): opaque of AddrSet
+	%{
+	auto base_name = base->CheckString();
+
+	try
+		{
+		return corelight::open_addr_set(base_name);
+		}
+	catch ( const std::exception& )
+		{
+		reporter->Error("could not open address sets in %s directory",
+				base_name);
+		return make_intrusive<corelight::AddrSetVal>();
+		}
+	%}
+
+# Open a string-valued shared hash-set at the given path.
+function open_string_set%(path: string%): opaque of StringSet
+	%{
+	auto path_name = path->CheckString();
+
+	try
+		{
+		return corelight::open_string_set(path_name);
+		}
+	catch ( const std::exception& )
+		{
+		reporter->Error("could not open string set %s", path_name);
+		return make_intrusive<corelight::StringSetVal>();
+		}
+	%}
+
+function contains_addr%(h: opaque of AddrSet, a: addr%): bool
+	%{
+	auto set = static_cast<corelight::AddrSetVal*>(h);
+	return val_mgr->Bool(set->Contains(a->AsAddr()));
+	%}
+
+function contains_string%(h: opaque of StringSet, s: string%): bool
+	%{
+	auto set = static_cast<corelight::StringSetVal*>(h);
+	return val_mgr->Bool(set->Contains(s->ToStdStringView()));
+	%}
+
+# Build per-type shared hash-set files from a handle previously returned
+# by load_intel_file(), one file (or paired file, for addresses) per
+# Intel::Type, under the given directory. The files are built in
+# "<data_dir>.tmp", which is renamed to data_dir (replacing an existing
+# one) once complete. SUBNET
+# items go into a separate pair of longest-prefix tries, subnet.v4 and
+# subnet.v6. Returns T on success, F on any problem (a reporter error
+# has already been emitted).
+function build_from_handle%(handle: count, data_dir: string%): bool
+	%{
+	auto dir = data_dir->CheckString();
+
+	try
+		{
+		return val_mgr->Bool(
+			corelight::build_from_handle(handle, dir));
+		}
+	catch ( const std::exception& e )
+		{
+		reporter->Error("could not build shared intel hash-sets in %s directory: %s",
+		                dir, e.what());
+		return val_mgr->False();
+		}
+	%}
+
+function generation_dir%(base_dir: string, n: count%): string
+	%{
+	return zeek::make_intrusive<zeek::StringVal>(
+		corelight::generation_path(base_dir->CheckString(), n));
+	%}
+
+# Remove generation n under base_dir previously populated by
+# build_from_handle, including its contents. A missing directory counts
+# as removed. Returns F and emits a reporter warning if the directory
+# could not be removed. Attached readers keep their existing mappings.
+function remove_generation%(base_dir: string, n: count%): bool
+	%{
+	try
+		{
+		corelight::remove_generation(base_dir->CheckString(), n);
+		return val_mgr->True();
+		}
+	catch ( const std::exception& e )
+		{
+		reporter->Warning("remove_generation: %s", e.what());
+		return val_mgr->False();
+		}
+	%}
+
+# Remove all generations under base_dir, whichever process built them,
+# including builds interrupted before their rename. Entries that aren't
+# named "<base_dir>-<digits>" or "<base_dir>-<digits>.tmp", or aren't
+# directories, are left alone. Returns F and emits a reporter warning per generation
+# that could not be removed.
+function remove_stale_generations%(base_dir: string%): bool
+	%{
+	auto errs = corelight::remove_stale_generations(
+		base_dir->CheckString());
+
+	for ( const auto& e : errs )
+		reporter->Warning("remove_stale_generations: %s", e.c_str());
+
+	return val_mgr->Bool(errs.empty());
+	%}
+
+# Read a Zeek-style tab-separated intel file. Parsed rows are held in
+# C++-side module state, indexed by the handle field on the returned
+# record. The record also reports number of good rows, number
+# rejected, and the column names from the #fields header. Nothing is
+# written to disk until build_from_handle is called against this
+# handle. load_intel_file is the sole producer of the returned record
+# and handles its own errors via reporter.
+function load_intel_file%(path: string%): IntelFileInfo
+	%{
+	return corelight::load_intel_file(path->CheckString());
+	%}
+
+# Append the rows of `path` to a handle previously returned by load_intel_file.
+# The new file's #fields header is independent of the previously-loaded
+# one(s); common columns are unified at build time. Per-row parse errors of
+# the new load replace any errors stashed from a previous load on the handle,
+# so the error BiFs always describe the most recent call. On success, the
+# per-call fields of `info` (nrow, ntrunc, fields, num_expected_fields,
+# num_missing_fields) are overwritten to describe this call, and T is
+# returned. On a bad handle or a fatal load failure, F is returned (the
+# existing rows are retained, `info` is left untouched, and a reporter error
+# has already been emitted).
+function load_additional_file%(handle: count, path: string,
+				info: IntelFileInfo%): bool
+	%{
+	auto p = path->CheckString();
+	auto status = corelight::load_additional_file(handle, p,
+						      info->AsRecordVal());
+	return val_mgr->Bool(status);
+	%}
+
+# Release storage backing a handle previously returned by load_intel_file.
+# The handle is invalid afterwards.
+function free_intel_file%(handle: count%): bool
+	%{
+	corelight::free_intel_file(handle);
+	return val_mgr->True();
+	%}
+
+# Print the per-row parse errors collected during the load to stdout, one
+# per line. Bad handle emits a reporter error.
+function print_intel_errors%(handle: count%): bool
+	%{
+	corelight::print_intel_errors(handle);
+	return val_mgr->True();
+	%}
+
+# Row indices of the per-row parse errors recorded during the load behind
+# `handle`, capped at `max_entries`. A row index counts both accepted and
+# rejected rows in input order. Returns an empty vector on a bad handle.
+function intel_error_rows%(handle: count, max_entries: count%): index_vec
+	%{
+	return corelight::intel_error_rows(handle, max_entries);
+	%}
+
+# Same shape as intel_error_rows, but returns the corresponding error
+# reason strings. The two BiFs called with the same `max_entries` return
+# vectors whose elements line up 1:1.
+function intel_error_msgs%(handle: count, max_entries: count%): string_vec
+	%{
+	return corelight::intel_error_msgs(handle, max_entries);
+	%}
+
+# Reader-side: open all of the shared regions under data_dir and
+# return a handle suitable for the lookup_addr / lookup_indicator BiFs.
+# The directory is expected to have been previously populated by the
+# writer (load_intel_file + build_from_handle). Returns NO_HANDLE, with a
+# reporter error, if the directory can't be attached.
+function attach_intel_data%(data_dir: string%): count
+	%{
+	try
+		{
+		auto hdl =
+			corelight::attach_intel_data(data_dir->CheckString());
+		return val_mgr->Count(hdl);
+		}
+	catch ( const std::exception& e )
+		{
+		reporter->Error("attach_intel_data: %s", e.what());
+		return val_mgr->Count(corelight::NO_BUNDLE);
+		}
+	%}
+
+# Look up an address against an attached bundle. Returns a set of
+# Intel::Item records with the matched address as indicator, or an
+# empty set on miss or invalid handle.
+function lookup_addr%(handle: count, a: addr%): IntelItemSet
+	%{
+	auto b = corelight::lookup_bundle(handle);
+	return b ? b->Lookup(a->AsAddr()) : corelight::empty_item_set;
+	%}
+
+# Look up an indicator string against an attached bundle. Returns a
+# set of Intel::Item records, or an empty set on miss or invalid handle.
+function lookup_indicator%(handle: count, ind: string,
+				it: Intel::Type%): IntelItemSet
+	%{
+	auto b = corelight::lookup_bundle(handle);
+	return b ? b->Lookup(ind->ToStdStringView(), it->AsEnum())
+	         : corelight::empty_item_set;
+	%}
+
+# Look up an address against the loaded Intel::SUBNET prefixes
+# (longest-match wins). Returns a set of Intel::Item records with
+# the matched subnet as indicator, or an empty set on miss or invalid handle.
+function lookup_subnet%(handle: count, a: addr%): IntelItemSet
+	%{
+	auto b = corelight::lookup_bundle(handle);
+	return b ? b->LookupSubnet(a->AsAddr()) : corelight::empty_item_set;
+	%}
+
+# Reader-side: release the bundle behind a previously-returned attach handle.
+# The handle is unusable thereafter. Used to retire the previous generation
+# of bundles after a successor attach.
+function detach_intel_data%(handle: count%): bool
+	%{
+	corelight::detach_intel_data(handle);
+	return val_mgr->True();
+	%}
+
+# Return all Intel::ADDR keys (v4 + v6) from an attached bundle.
+function fetch_addrs%(handle: count%): addr_vec
+	%{
+	auto b = corelight::lookup_bundle(handle);
+	return b ? b->FetchAddrs() : nullptr;
+	%}
+
+# Return all Intel::SUBNET prefixes (v4 + v6) from an attached bundle.
+function fetch_subnets%(handle: count%): subnet_vec
+	%{
+	auto b = corelight::lookup_bundle(handle);
+	return b ? b->FetchSubnets() : nullptr;
+	%}
+
+# Return all string-typed indicators of the given Intel::Type from an
+# attached bundle.
+function fetch_strings%(handle: count, it: Intel::Type%): string_vec
+	%{
+	auto b = corelight::lookup_bundle(handle);
+	return b ? b->FetchStrings(it->AsEnum()) : nullptr;
+	%}

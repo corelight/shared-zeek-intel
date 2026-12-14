@@ -1,0 +1,4 @@
+#fields	indicator	indicator_type	meta.source	meta.desc	meta.url
+10.1.2.3	Intel::ADDR	test-addr	Exact address hit	http://example.com
+10.1.0.0/16	Intel::SUBNET	test-subnet-16	Subnet /16 hit	http://example.com
+10.1.2.0/24	Intel::SUBNET	test-subnet-24	Subnet /24 hit	http://example.com

@@ -1,0 +1,14 @@
+#! /usr/bin/env bash
+#
+# Replace absolute filesystem paths (drive-letter/, /dir/.../basename)
+# with `<...>/basename`. Matches paths with >= 2 internal segments to
+# avoid eating URLs like https://example.com/.
+
+if [ $(uname) == "Linux" ]; then
+    sed="sed -r"
+else
+    sed="sed -E"
+fi
+
+$sed 's#[^( ]*testing_btest#<___>testing_btest#' |
+    $sed 's#(^|[^:a-zA-Z0-9/])(([a-zA-Z]:)?/([^	 :/]{1,}/){1,})([^	 :/]{1,})#\1<...>/\5#g'

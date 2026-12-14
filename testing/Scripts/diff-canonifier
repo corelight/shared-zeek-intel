@@ -1,0 +1,9 @@
+#! /usr/bin/env bash
+#
+# Default canonifier for our tests: strip timestamps, collapse
+# absolute filesystem paths to "<...>/basename", and sort elements
+# within set-typed log columns. Set as the TEST_DIFF_CANONIFIER
+# in btest.cfg.
+
+dir="$(dirname "$0")"
+exec bash -c "$dir/diff-remove-timestamps | $dir/diff-remove-abspath | $dir/diff-sort-set-elements"

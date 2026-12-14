@@ -1,0 +1,20 @@
+#fields	indicator	indicator_type	meta.source	meta.desc	meta.url	meta.do_notice	meta.confidence	meta.firstseen	meta.lastseen	meta.associated	meta.category	meta.campaigns	meta.reports
+https://aibascec.life/#/pages/register/register?code=DHOPL	Intel::URL	dtm.vanellope	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2024-03-10T21:52:16Z	2024-03-10T21:52:17Z	-	-	-	-
+f0446424.xsph.ru	Intel::DOMAIN	viriback	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-06-11T05:00:01Z	2024-03-10T23:15:00Z	-	malware/control-server	-	-
+f0446424.xsph.ru	Intel::DOMAIN	ookangzheng	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-06-11T05:00:01Z	2024-03-10T23:15:00Z	-	malware	-	-
+f0446424.xsph.ru	Intel::DOMAIN	Mandiant	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-06-11T05:00:01Z	2024-03-10T23:15:00Z	-	-	-	-
+1.2.3.4	Intel::ADDR	ookangzheng	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-04-08T09:00:05Z	2024-03-10T23:15:00Z	-	malware	-	-
+1:2:3::4	Intel::ADDR	Mandiant	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-04-08T09:00:05Z	2024-03-10T23:15:00Z	-	-	-	-
+f0423189.xsph.ru	Intel::DOMAIN	viriback	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-04-08T09:00:05Z	2024-03-10T23:15:00Z	-	-	-	-
+f0396384.xsph.ru	Intel::DOMAIN	Mandiant	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-02-09T10:56:04Z	2024-03-10T23:15:00Z	-	-	-	-
+f0396384.xsph.ru	Intel::DOMAIN	ookangzheng	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-02-09T10:56:04Z	2024-03-10T23:15:00Z	-	malware	-	-
+f0386523.xsph.ru	Intel::DOMAIN	Mandiant	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-01-20T23:46:10Z	2024-03-10T23:15:00Z	-	-	-	-
+f0386523.xsph.ru	Intel::DOMAIN	viriback	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-01-20T23:46:10Z	2024-03-10T23:15:00Z	-	-	-	-
+f0386523.xsph.ru	Intel::DOMAIN	ookangzheng	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2020-01-20T23:46:10Z	2024-03-10T23:15:00Z	-	malware	-	-
+a0195103.xsph.ru	Intel::DOMAIN	ookangzheng	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2017-10-20T18:10:49Z	2024-03-10T23:15:00Z	-	malware	-	-
+a0195103.xsph.ru	Intel::DOMAIN	Mandiant	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2017-10-20T18:10:49Z	2024-03-10T23:15:00Z	-	-	-	-
+http://plan.volia.org	Intel::URL	dtm.blackbeard	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2024-03-11T00:32:52Z	2024-03-11T00:32:55Z	-	-	-	-
+mt-67718.bubbleapps.io	Intel::DOMAIN	phishtank	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2024-02-22T22:10:00Z	2024-03-11T00:34:42Z	-	phishing	-	-
+mt-67718.bubbleapps.io	Intel::DOMAIN	ookangzheng	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2024-02-22T22:10:00Z	2024-03-11T00:34:42Z	-	-	-	-
+mt-67718.bubbleapps.io	Intel::DOMAIN	Mandiant	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2024-02-22T22:10:00Z	2024-03-11T00:34:42Z	-	-	-	-
+wertyuioytertyuigggcjhkqerytuydwret4rfyh.weebly.com	Intel::DOMAIN	phishtank	Mandiant Threat Intellegence	https://advantage.mandiant.com/	F	80	2024-03-08T23:46:05Z	2024-03-11T00:46:05Z	-	phishing	-	-
